@@ -33,7 +33,7 @@ func getTestParcel() Parcel {
 func TestAddGetDelete(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	require.NoError(t,err)
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -45,7 +45,6 @@ func TestAddGetDelete(t *testing.T) {
 	client, err := store.Add(parcel)
 	require.NoError(t, err)
 	require.Greater(t, client, 0)
-	
 
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
@@ -53,6 +52,7 @@ func TestAddGetDelete(t *testing.T) {
 
 	storedParcel, err := store.Get(client)
 	require.NoError(t, err)
+	assert.Equal(t, client, storedParcel.Number)
 	assert.Equal(t, parcel.Client, storedParcel.Client)
 	assert.Equal(t, parcel.Status, storedParcel.Status)
 	assert.Equal(t, parcel.Address, storedParcel.Address)
@@ -67,16 +67,15 @@ func TestAddGetDelete(t *testing.T) {
 	_, err = store.Get(client)
 	require.Error(t, err)
 	assert.Equal(t, sql.ErrNoRows, err)
-	
+
 }
 
 // TestSetAddress проверяет обновление адреса
 func TestSetAddress(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	require.NoError(t,err)
+	require.NoError(t, err)
 	defer db.Close()
-
 
 	// add
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
@@ -104,7 +103,7 @@ func TestSetAddress(t *testing.T) {
 func TestSetStatus(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	require.NoError(t,err)
+	require.NoError(t, err)
 	defer db.Close()
 
 	// add
@@ -115,14 +114,12 @@ func TestSetStatus(t *testing.T) {
 	require.NoError(t, err)
 	require.Greater(t, client, 0)
 
-
 	// set status
 	// обновите статус, убедитесь в отсутствии ошибки
 
 	newStatus := ParcelStatusSent
 	err = store.SetStatus(client, newStatus)
 	require.NoError(t, err)
-
 
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
@@ -135,7 +132,7 @@ func TestSetStatus(t *testing.T) {
 func TestGetByClient(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	require.NoError(t,err)
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -172,7 +169,7 @@ func TestGetByClient(t *testing.T) {
 	require.NotNil(t, storedParcels)
 	// убедитесь в отсутствии ошибки
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
-	require.Equal(t, len(parcels), len(storedParcels))
+	require.Len(t, len(parcels), len(storedParcels))
 
 	// check
 	for _, parcel := range storedParcels {
@@ -180,8 +177,8 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		savedParcel, ok := parcelMap[parcel.Number]
-		require.True(t, ok)
-		assert.Equal(t, savedParcel.Client, parcel.Client)
+		assert.True(t, ok)
+		assert.Equal(t, savedParcel, parcel)
 		assert.Equal(t, savedParcel.Status, parcel.Status)
 		assert.Equal(t, savedParcel.Address, parcel.Address)
 		assert.Equal(t, savedParcel.CreatedAt, parcel.CreatedAt)
